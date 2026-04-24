@@ -26,6 +26,38 @@ db = SQLAlchemy(app)
 # Ensure upload folder exists
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
+def ensure_user_table_columns():
+    """Add missing SQLite columns for older local databases."""
+    if not app.config['SQLALCHEMY_DATABASE_URI'].startswith('sqlite'):
+        return
+
+    inspector = db.inspect(db.engine)
+    if 'user' not in inspector.get_table_names():
+        return
+
+    existing_columns = {col['name'] for col in inspector.get_columns('user')}
+    missing_columns = []
+
+    if 'total_weight_lifted' not in existing_columns:
+        missing_columns.append("ALTER TABLE user ADD COLUMN total_weight_lifted FLOAT DEFAULT 0")
+    if 'age' not in existing_columns:
+        missing_columns.append("ALTER TABLE user ADD COLUMN age INTEGER DEFAULT 0")
+    if 'weight' not in existing_columns:
+        missing_columns.append("ALTER TABLE user ADD COLUMN weight FLOAT DEFAULT 0")
+    if 'height' not in existing_columns:
+        missing_columns.append("ALTER TABLE user ADD COLUMN height FLOAT DEFAULT 0")
+    if 'goal' not in existing_columns:
+        missing_columns.append("ALTER TABLE user ADD COLUMN goal VARCHAR(200) DEFAULT 'Build Muscle'")
+
+    for statement in missing_columns:
+        db.session.execute(db.text(statement))
+    if missing_columns:
+        db.session.commit()
+
+with app.app_context():
+    db.create_all()
+    ensure_user_table_columns()
+
 # Database Models
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -117,6 +149,13 @@ def login_required(f):
         return f(*args, **kwargs)
     return decorated_function
 
+def get_request_data():
+    """Support both JSON and HTML form submissions."""
+    data = request.get_json(silent=True)
+    if isinstance(data, dict):
+        return data
+    return request.form.to_dict()
+
 # Routes
 @app.route('/')
 def index():
@@ -125,10 +164,13 @@ def index():
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     if request.method == 'POST':
-        data = request.get_json()
-        username = data.get('username')
-        email = data.get('email')
-        password = data.get('password')
+        data = get_request_data()
+        username = (data.get('username') or '').strip()
+        email = (data.get('email') or '').strip().lower()
+        password = data.get('password') or ''
+        
+        if not username or not email or not password:
+            return jsonify({'error': 'Username, email, and password are required'}), 400
         
         if User.query.filter_by(username=username).first():
             return jsonify({'error': 'Username already exists'}), 400
@@ -151,9 +193,12 @@ def register():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        data = request.get_json()
-        username = data.get('username')
-        password = data.get('password')
+        data = get_request_data()
+        username = (data.get('username') or '').strip()
+        password = data.get('password') or ''
+        
+        if not username or not password:
+            return jsonify({'error': 'Username and password are required'}), 400
 
         user = User.query.filter_by(username=username).first()
 
@@ -643,6 +688,4 @@ def get_leaderboard():
     }), 200
 
 if __name__ == '__main__':
-    with app.app_context():
-        db.create_all()
     app.run(debug=True)

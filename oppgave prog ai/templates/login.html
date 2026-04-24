@@ -59,6 +59,8 @@
                 }
             } catch (error) {
                 console.error('Error:', error);
+                document.getElementById('message').textContent = 'Login failed. Please try again.';
+                document.getElementById('message').style.color = 'red';
             }
         });
     </script>
