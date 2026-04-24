@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FitFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">💪 FitFlow</div>
+            <ul class="nav-links">
+                <li><a href="#" onclick="switchTab('overview')">Overview</a></li>
+                <li><a href="#" onclick="switchTab('workouts')">Workouts</a></li>
+                <li><a href="#" onclick="switchTab('profile')">Profile</a></li>
+                <li><a href="#" onclick="switchTab('measurements')">Measurements</a></li>
+                <li><a href="#" onclick="switchTab('nutrition')">Nutrition</a></li>
+                <li><a href="#" onclick="switchTab('prs')">PRs</a></li>
+                <li><a href="#" onclick="switchTab('photos')">Photos</a></li>
+                <li><a href="#" onclick="switchTab('plans')">Plans</a></li>
+                <li><a href="#" onclick="switchTab('achievements')">Achievements</a></li>
+                <li><a href="#" onclick="switchTab('leaderboard')">Leaderboard</a></li>
+                <li><a href="/logout" class="btn-logout">Logout</a></li>
+                <li><button class="theme-toggle" onclick="toggleTheme()">🌙</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <!-- OVERVIEW TAB -->
+        <div id="overview" class="tab-content active">
+            <h1>Welcome, {{ user.username }}! 💪</h1>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">⛔</div>
+                    <div class="stat-value" id="totalWeight">0</div>
+                    <div class="stat-label">Total Weight Lifted (kg)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🏆</div>
+                    <div class="stat-value" id="achievementCount">0</div>
+                    <div class="stat-label">Achievements Unlocked</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📸</div>
+                    <div class="stat-value" id="photoCount">0</div>
+                    <div class="stat-label">Progress Photos</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-value" id="sessionCount">0</div>
+                    <div class="stat-label">Training Sessions</div>
+                </div>
+            </div>
+
+            <div class="comparison-section">
+                <h2>Your Strength Compared 🐘</h2>
+                <div id="comparisonChart" class="comparison-chart"></div>
+            </div>
+        </div>
+
+        <!-- WORKOUTS TAB -->
+        <div id="workouts" class="tab-content">
+            <h1>Log Training Session</h1>
+            <form id="trainingForm" class="training-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="exercise">Exercise Name</label>
+                        <input type="text" id="exercise" placeholder="e.g., Bench Press" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="weight">Weight (kg)</label>
+                        <input type="number" id="weight" placeholder="80" step="0.5" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reps">Reps</label>
+                        <input type="number" id="reps" placeholder="10" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="sets">Sets</label>
+                        <input type="number" id="sets" placeholder="4" min="1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="calories">Calories Burned</label>
+                        <input type="number" id="calories" placeholder="250" step="0.5" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Log Session</button>
+            </form>
+
+            <h2>Recent Sessions</h2>
+            <div id="sessionsList" class="sessions-list"></div>
+        </div>
+
+        <!-- PHOTOS TAB -->
+        <div id="photos" class="tab-content">
+            <h1>Progress Photos</h1>
+            <div class="upload-section">
+                <input type="file" id="photoInput" accept="image/*">
+                <button onclick="uploadPhoto()" class="btn-primary">Upload Photo</button>
+            </div>
+
+            <div id="photoGallery" class="photo-gallery"></div>
+        </div>
+
+        <!-- PLANS TAB -->
+        <div id="plans" class="tab-content">
+            <h1>Training Plans</h1>
+            <div id="plansList" class="plans-list"></div>
+        </div>
+
+        <!-- ACHIEVEMENTS TAB -->
+        <div id="achievements" class="tab-content">
+            <h1>Your Achievements 🏆</h1>
+            <div id="achievementsList" class="achievements-list"></div>
+        </div>
+
+        <!-- PROFILE TAB -->
+        <div id="profile" class="tab-content">
+            <h1>User Profile</h1>
+            <div class="profile-container">
+                <form id="profileForm" class="profile-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profileAge">Age</label>
+                            <input type="number" id="profileAge" placeholder="30" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileWeight">Weight (kg)</label>
+                            <input type="number" id="profileWeight" placeholder="75" step="0.5">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="profileHeight">Height (cm)</label>
+                            <input type="number" id="profileHeight" placeholder="180" step="0.5">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileGoal">Goal</label>
+                            <input type="text" id="profileGoal" placeholder="Build Muscle">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">Update Profile</button>
+                </form>
+                <div class="bmi-card">
+                    <h3>BMI Calculator</h3>
+                    <div id="bmiResult" class="bmi-result"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MEASUREMENTS TAB -->
+        <div id="measurements" class="tab-content">
+            <h1>Body Measurements</h1>
+            <form id="measurementForm" class="training-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="measWeight">Weight (kg)</label>
+                        <input type="number" id="measWeight" placeholder="75" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="measChest">Chest (cm)</label>
+                        <input type="number" id="measChest" placeholder="100" step="0.1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="measWaist">Waist (cm)</label>
+                        <input type="number" id="measWaist" placeholder="80" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="measBiceps">Biceps (cm)</label>
+                        <input type="number" id="measBiceps" placeholder="35" step="0.1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="measThighs">Thighs (cm)</label>
+                        <input type="number" id="measThighs" placeholder="55" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label for="measBodyFat">Body Fat (%)</label>
+                        <input type="number" id="measBodyFat" placeholder="15" step="0.1">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Record Measurement</button>
+            </form>
+            <h2>Measurement History</h2>
+            <div id="measurementsList" class="measurements-list"></div>
+        </div>
+
+        <!-- NUTRITION TAB -->
+        <div id="nutrition" class="tab-content">
+            <h1>Nutrition Tracker</h1>
+            <form id="nutritionForm" class="training-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="mealName">Meal Name</label>
+                        <input type="text" id="mealName" placeholder="Chicken & Rice" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nutritionCalories">Calories</label>
+                        <input type="number" id="nutritionCalories" placeholder="500" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nutritionProtein">Protein (g)</label>
+                        <input type="number" id="nutritionProtein" placeholder="30" step="0.1" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nutritionCarbs">Carbs (g)</label>
+                        <input type="number" id="nutritionCarbs" placeholder="50" step="0.1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nutritionFat">Fat (g)</label>
+                        <input type="number" id="nutritionFat" placeholder="15" step="0.1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Add Meal</button>
+            </form>
+            <h2>Today's Nutrition</h2>
+            <div id="nutritionStats" class="nutrition-stats"></div>
+            <div id="nutritionList" class="nutrition-list"></div>
+        </div>
+
+        <!-- PERSONAL RECORDS TAB -->
+        <div id="prs" class="tab-content">
+            <h1>Personal Records 🏋️</h1>
+            <form id="prForm" class="training-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prExercise">Exercise</label>
+                        <input type="text" id="prExercise" placeholder="Bench Press" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prWeight">Weight (kg)</label>
+                        <input type="number" id="prWeight" placeholder="100" step="0.5" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="prReps">Reps</label>
+                        <input type="number" id="prReps" placeholder="1" min="1" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Save PR</button>
+            </form>
+            <h2>Your Personal Records</h2>
+            <div id="prsList" class="prs-list"></div>
+        </div>
+
+        <!-- LEADERBOARD TAB -->
+        <div id="leaderboard" class="tab-content">
+            <h1>Leaderboard 🏆</h1>
+            <div class="leaderboard-header">
+                <div class="current-rank">
+                    <p>Your Rank: <span id="userRank">--</span></p>
+                    <p>Your Total: <span id="userTotal">0</span> kg</p>
+                </div>
+            </div>
+            <div id="leaderboardList" class="leaderboard-list"></div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>

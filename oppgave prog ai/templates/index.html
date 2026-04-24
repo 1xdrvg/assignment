@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitFlow - Gym Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="logo">💪 FitFlow</div>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="/login" class="btn-login">Login</a></li>
+                <li><a href="/register" class="btn-signup">Sign Up</a></li>
+                <li><button class="theme-toggle" onclick="toggleTheme()">🌙</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Transform Your Fitness Journey</h1>
+            <p>Track your workouts, count calories, achieve goals, and compare your strength to animals</p>
+            <a href="/register" class="btn-primary">Get Started</a>
+        </div>
+        <div class="hero-image">
+            <div class="fitness-icon">🏋️</div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <h2>Amazing Features</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Track Workouts</h3>
+                <p>Log every exercise, weight, and rep with precision</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔥</div>
+                <h3>Calorie Counter</h3>
+                <p>Monitor your calorie burn during each session</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📸</div>
+                <h3>Photo Gallery</h3>
+                <p>Upload progress photos and track your transformation</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Achievements</h3>
+                <p>Unlock badges and celebrate your milestones</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🐘</div>
+                <h3>Strength Comparison</h3>
+                <p>Compare your lifts to animals and objects</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📋</div>
+                <h3>Training Plans</h3>
+                <p>Follow guided workout programs for all levels</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2>About FitFlow</h2>
+        <p>FitFlow is your all-in-one fitness companion. Whether you're a beginner just starting your fitness journey or an advanced lifter looking to optimize your training, FitFlow helps you stay motivated, track progress, and achieve your goals.</p>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 FitFlow. All rights reserved.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
